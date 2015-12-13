@@ -78,7 +78,7 @@ om query:
 ```
 db pull query (unchanged):
 ```clojure
-(d/pull @c [:db/id :name {:campaign [:db/id :campaign/name]}] 1)
+(d/pull db [:db/id :name {:campaign [:db/id :campaign/name]}] 1)
 ```
 pull result:
 ```clojure
@@ -91,9 +91,9 @@ datom pseudo query:
 ```
 datom real queries:
 ```clojure
-(d/pull @c [:db/id :name :campaign] 1)
+(d/pull db [:db/id :name :campaign] 1)
   {:db/id 1, :name "member 1", :campaign {:db/id 21}}
-(d/pull @c [:db/id :campaign/name] 21)
+(d/pull db [:db/id :campaign/name] 21)
   {:db/id 21, :campaign/name "campaign 1"}
 ```
 datom pseudo result:
@@ -109,7 +109,7 @@ om query:
 ```
 db pull query (unchanged):
 ```clojure
-(d/pull @c [:db/id :name {:campaigns [:db/id :campaign/name]}] 2)
+(d/pull db [:db/id :name {:campaigns [:db/id :campaign/name]}] 2)
 ```
 db pull result:
 ```clojure
@@ -129,7 +129,7 @@ om query:
 ```
 This one requires special handling due to the layer of abstraction of the type list.  Since we know ahead of time that `:campaignList` is a list key, we can remove it from the member query:
 ```clojure
-(d/pull @c [:db/id :name] 3)
+(d/pull db [:db/id :name] 3)
 ```
 result:
 ```clojure
@@ -139,7 +139,7 @@ result:
 Then we get the list of campaigns:
 ```clojure
 (d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] 
-       :where [?e :dt/type :dt/campaign]] @c)
+       :where [?e :dt/type :dt/campaign]] db)
 ```
 result:
 ```clojure
