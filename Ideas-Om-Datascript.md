@@ -93,6 +93,7 @@ datom real queries:
 ```clojure
 (d/pull db [:db/id :name :campaign] 1)
   {:db/id 1, :name "member 1", :campaign {:db/id 21}}
+
 (d/pull db [:db/id :campaign/name] 21)
   {:db/id 21, :campaign/name "campaign 1"}
 ```
