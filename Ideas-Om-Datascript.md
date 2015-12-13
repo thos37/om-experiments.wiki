@@ -84,12 +84,13 @@ pull result:
 ```clojure
 {:db/id 1, :name "member 1", :campaign {:db/id 21, :campaign/name "campaign 1"}}
 ```
-db datom query:
+datom pseudo query:
 ```clojure
 [{[:db/id 1] [:db/id :name {:campaign ?c}]}
  {[:db/id ?c] [:db/id :campaign/name]}]
 ```
-db datom result:
+
+datom result:
 ```clojure
 [{:db/id 1 :name "member 1" :campaign 21}
  {:db/id 21 :campaign/name "campaign 1"}]
