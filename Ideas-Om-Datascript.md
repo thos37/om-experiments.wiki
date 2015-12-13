@@ -203,11 +203,11 @@ Merge the list into the member entity:
 entity list result:
 Instead of merging into a nested map, we return a vector
 ```clojure 
-[{:db/id 3 :name "member 3" :campaignList 31}
- {:db/id 31 :list/type :dt/campaign}
- {:db/id 21, :dt/type :dt/campaign :campaign/name "campaign 1"} 
- {:db/id 22, :dt/type :dt/campaign :campaign/name "campaign 2"} 
- {:db/id 23, :dt/type :dt/campaign :campaign/name "campaign 3"}]
+[{:db/id 3, :name "member 3", :campaignList 31}
+ {:db/id 31, :list/type :dt/campaign}
+ {:db/id 21, :dt/type :dt/campaign, :campaign/name "campaign 1"} 
+ {:db/id 22, :dt/type :dt/campaign, :campaign/name "campaign 2"} 
+ {:db/id 23, :dt/type :dt/campaign, :campaign/name "campaign 3"}]
 ```
 
 
