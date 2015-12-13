@@ -1,6 +1,6 @@
 # Om -> Datascript
 
-What if we have a datom store on both the client and the server?  What follows is an exercise on my part in thinking this out loud:
+What if we have a datom store on both the client and the server and reads/mutations happen via streams of datoms?  What follows is an exercise in thinking this through out loud:
 
 Since every join is really a ref (either to one or many), a nested hierarchical query like:
 ```clojure
