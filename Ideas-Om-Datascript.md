@@ -2,7 +2,7 @@
 
 What if we have a datom store on both the client and the server?  What follows is an exercise on my part in thinking this out loud:
 
-Since every join is really a link (either to one or many), a nested hierarchical query like:
+Since every join is really a ref (either to one or many), a nested hierarchical query like:
 ```clojure
 [:id :attr1 {:ref2 [:attr2 {:ref3 [:attr3]}]}]
 ```
