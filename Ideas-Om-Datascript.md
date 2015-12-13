@@ -120,7 +120,34 @@ db pull result:
    {:db/id 22, :campaign/name "campaign 2"} 
    {:db/id 23, :campaign/name "campaign 3"}]}
 ```
+datom pseudo query:
+```clojure
+[{[:db/id 2] [:db/id :name {:campaigns ?c}]}
+ {[:db/id ?c] [:db/id :campaign/name]}]
+```
+datom real queries:
+```clojure
+(d/pull db [:db/id :name :campaigns] 2)
+  {:db/id 2, 
+   :name "member 2", 
+   :campaigns [{:db/id 21} {:db/id 22} {:db/id 23}]}
 
+(d/pull db [:db/id :campaign/name] 21)
+  {:db/id 21, :campaign/name "campaign 1"}
+
+(d/pull db [:db/id :campaign/name] 22)
+  {:db/id 22, :campaign/name "campaign 2"}
+
+(d/pull db [:db/id :campaign/name] 23)
+  {:db/id 23, :campaign/name "campaign 3"}
+```
+datom pseudo result:
+```clojure
+[{:db/id 1 :name "member 1" :campaigns [21 22 23]}
+ {:db/id 21 :campaign/name "campaign 1"}
+ {:db/id 22 :campaign/name "campaign 2"}
+ {:db/id 23 :campaign/name "campaign 3"}]
+```
 
 ## Case 3: using a one to one reference to a special key or list entity that describes a list by `:dt/type`.
 
