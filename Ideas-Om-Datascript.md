@@ -84,12 +84,12 @@ pull result:
 ```clojure
 {:db/id 1, :name "member 1", :campaign {:db/id 21, :campaign/name "campaign 1"}}
 ```
-datom pseudo query:
+entity pseudo query:
 ```clojure
 [{[:db/id 1] [:db/id :name {:campaign ?c}]}
  {[:db/id ?c] [:db/id :campaign/name]}]
 ```
-datom real queries:
+entity real queries:
 ```clojure
 (d/pull db [:db/id :name :campaign] 1)
   {:db/id 1, :name "member 1", :campaign {:db/id 21}}
@@ -97,7 +97,7 @@ datom real queries:
 (d/pull db [:db/id :campaign/name] 21)
   {:db/id 21, :campaign/name "campaign 1"}
 ```
-datom pseudo result:
+entity pseudo result:
 ```clojure
 [{:db/id 1 :name "member 1" :campaign 21}
  {:db/id 21 :campaign/name "campaign 1"}]
@@ -120,12 +120,12 @@ db pull result:
    {:db/id 22, :campaign/name "campaign 2"} 
    {:db/id 23, :campaign/name "campaign 3"}]}
 ```
-datom pseudo query:
+entity pseudo query:
 ```clojure
 [{[:db/id 2] [:db/id :name {:campaigns ?c}]}
  {[:db/id ?c] [:db/id :campaign/name]}]
 ```
-datom real queries:
+entity real queries:
 ```clojure
 (d/pull db [:db/id :name :campaigns] 2)
   {:db/id 2, 
@@ -141,7 +141,7 @@ datom real queries:
 (d/pull db [:db/id :campaign/name] 23)
   {:db/id 23, :campaign/name "campaign 3"}
 ```
-datom pseudo result:
+entity pseudo result:
 ```clojure
 [{:db/id 1 :name "member 1" :campaigns [21 22 23]}
  {:db/id 21 :campaign/name "campaign 1"}
@@ -151,33 +151,46 @@ datom pseudo result:
 
 ## Case 3: using a one to one reference to a special key or list entity that describes a list by `:dt/type`.
 
+This one requires special handling due to the layer of indirection of the list type entity.
+
 om query:
 ```clojure
 ([:db/id :name {:campaignList [:db/id :campaign/name]}] {:db/id 3})
 ```
-This one requires special handling due to the layer of abstraction of the type list.  Since we know ahead of time that `:campaignList` is a list key, we can remove it from the member query:
+The client knows that it's requesting a typed list, so it uses a list entity to describe the type.  It adds a :dt/type key to the list item query to enable its client side type list.
+entity pseudo query:
 ```clojure
-(d/pull db [:db/id :name] 3)
+[{[:db/id 3] [:db/id :name {:campaignList ?list}]}
+ {[:db/id ?list] [:db/id {:list/type ?type}]
+ {[:dt/type ?type] [:db/id :dt/type :campaign/name]}]
 ```
-result:
+Get the member entity:
 ```clojure
-{:db/id 3, :name "member 3"}
+(let [member3 (d/pull db [:db/id :name :campaignList] 3))])
+  {:db/id 3, :name "member 3", :campaignList {:db/id 31}}
 ```
-
-Then we get the list of campaigns:
+Do a db lookup for the list type (memoize?), or, on the client, keep a map of list keys to entity types    
 ```clojure
-(d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] 
-       :where [?e :dt/type :dt/campaign]] db)
+(d/pull db '[:db/id :list/type] 31)
+  {:db/id 31, :list/type :dt/campaign}
+;or
+(def list-keys (atom {:campaignList :dt/campaign}))
+(get @list-keys :campaignList)
+  :dt/campaign
 ```
-result:
+Use the result of `:list/type` to get the list of campaigns:
+```clojure
+(let [campaignList (d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] 
+                          :where [?e :dt/type :dt/campaign]] db)])
+```
+list result:
 ```clojure
 [{:db/id 21, :campaign/name "campaign 1"} 
  {:db/id 22, :campaign/name "campaign 2"} 
  {:db/id 23, :campaign/name "campaign 3"}]
 ```
-
-And finally we merge the list into the member entity:
-
+nested result:
+Merge the list into the member entity:
 ```clojure 
 (merge member3 {:campaignList campaignList})
 
@@ -187,42 +200,15 @@ And finally we merge the list into the member entity:
    {:db/id 22, :campaign/name "campaign 2"} 
    {:db/id 23, :campaign/name "campaign 3"}]}
 ```
-
-We can keep a map of list keys to entity types or do a db lookup for the type on the fly.   
-```clojure
-(def list-keys (atom {:campaignList :dt/campaign}))
-;or
-(d/pull db '[:list/type]
-              (cond
-                (keyword? key) [:db/ident key]
-                (or (integer? key) (vector? key)) key))
+entity list result:
+Instead of merging into a nested map, we return a vector
+```clojure 
+[{:db/id 3 :name "member 3" :campaignList 31}
+ {:db/id 31 :list/type :dt/campaign}
+ {:db/id 21, :dt/type :dt/campaign :campaign/name "campaign 1"} 
+ {:db/id 22, :dt/type :dt/campaign :campaign/name "campaign 2"} 
+ {:db/id 23, :dt/type :dt/campaign :campaign/name "campaign 3"}]
 ```
 
-We can use a query to generate the list contents:
 
-```clojure
-(defn get-type-list
-  "params:
-     `db` - a datascript database
-     `type` - a :dt/type attribute value for a set of entities
-     `subquery` - a pull subquery for the items' attributes
-   returns: a vector of its items
-   example:
-      entities: [{:dt/type :dt/atype :a/start :no/where}
-                 {:dt/type :dt/atype :a/goal :now/here}]
-           use: (get-type-list :dt/atype '[*])
-        return: [{:db/id 1 :dt/type :dt/atype :a/start :no/where}
-                 {:db/id 2 :dt/type :dt/atype :a/goal :now/here}]"
-  [db type subquery]
-  ; Datascript supports Datomic's dynamic `subquery` inside of a query's pull
-  ; function, but the syntax is `?subquery` instead of `subquery`.
-  ; Example: (d/q '[:find [(pull ?e ?subquery) ...]
-  ;                 :in $ ?a ?subquery
-  ;                 :where [?e ?a]]
-  ;            db :list/one '[{:list/one [*]}])
-  (let [subquery (or subquery '[*])
-        result (d/q '[:find [(pull ?e ?qry) ...]
-                      :in $ ?a ?qry
-                      :where [?e :dt/type ?a]] db type subquery)]
-    result))
-``` 
+
