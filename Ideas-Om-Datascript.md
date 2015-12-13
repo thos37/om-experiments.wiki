@@ -89,8 +89,14 @@ datom pseudo query:
 [{[:db/id 1] [:db/id :name {:campaign ?c}]}
  {[:db/id ?c] [:db/id :campaign/name]}]
 ```
-
-datom result:
+datom real queries:
+```clojure
+(d/pull @c [:db/id :name :campaign] 1)
+  {:db/id 1, :name "member 1", :campaign {:db/id 21}}
+(d/pull @c [:db/id :campaign/name] 21)
+  {:db/id 21, :campaign/name "campaign 1"}
+```
+datom pseudo result:
 ```clojure
 [{:db/id 1 :name "member 1" :campaign 21}
  {:db/id 21 :campaign/name "campaign 1"}]
