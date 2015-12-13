@@ -180,14 +180,14 @@ Do a db lookup for the list type (memoize?), or, on the client, keep a map of li
 ```
 Use the result of `:list/type` to get the list of campaigns:
 ```clojure
-(let [campaignList (d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] 
+(let [campaignList (d/q '[:find [(pull ?e [:db/id :dt/type :dt/campaign, :campaign/name]) ...] 
                           :where [?e :dt/type :dt/campaign]] db)])
 ```
 list result:
 ```clojure
-[{:db/id 21, :campaign/name "campaign 1"} 
- {:db/id 22, :campaign/name "campaign 2"} 
- {:db/id 23, :campaign/name "campaign 3"}]
+[{:db/id 21, :dt/type :dt/campaign, :campaign/name "campaign 1"} 
+ {:db/id 22, :dt/type :dt/campaign, :campaign/name "campaign 2"} 
+ {:db/id 23, :dt/type :dt/campaign, :campaign/name "campaign 3"}]
 ```
 nested result:
 Merge the list into the member entity:
@@ -196,9 +196,9 @@ Merge the list into the member entity:
 
 {:db/id 3, :name "member 3", 
  :campaignList [
-   {:db/id 21, :campaign/name "campaign 1"} 
-   {:db/id 22, :campaign/name "campaign 2"} 
-   {:db/id 23, :campaign/name "campaign 3"}]}
+   {:db/id 21, :dt/type :dt/campaign, :campaign/name "campaign 1"} 
+   {:db/id 22, :dt/type :dt/campaign, :campaign/name "campaign 2"} 
+   {:db/id 23, :dt/type :dt/campaign, :campaign/name "campaign 3"}]}
 ```
 entity list result:
 Instead of merging into a nested map, we return a vector
