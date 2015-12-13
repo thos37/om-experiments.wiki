@@ -1,6 +1,6 @@
 # Om -> Datascript
 
-What if we have a datom store on both the client and the server and reads/mutations happen via streams of datoms?  What follows is an exercise in thinking this through out loud:
+What if we have a datom store on both the client and the server and reads/mutations happen via streams of entities?  What follows is an exercise in thinking this through out loud:
 
 Since every join is really a ref (either to one or many), a nested hierarchical query like:
 ```clojure
@@ -42,7 +42,7 @@ we'd get back:
  {:id 5 :attr2 "attr5"}
  {:id 3 :attr3 "attr3"}]
 ```
-The returned shape is exactly the same form and order that we requested, and is already normalized.  There's no need to tree->db or db->tree on the server or fan out to separate query parsers.  Just run them all from one handler, maybe even in parallel.  The requested data is in almost exactly the same form as in the server DB, with just some possible pruning of attributes, so the server doesn't have to do much.  Once the datoms are on the client, we can easily assemble the nested tree for the virtual DOM, while storing everything flat in the datom db.  Every UI component automatically has an Ident based on :db/id.  Every join is normalized, path optimization is automatic, and optimistic updates just deal in individual datoms. 
+The returned shape is exactly the same form and order that we requested, and is already normalized.  There's no need to fan out to separate query parsers.  Just run them all from one handler, maybe even in parallel.  The requested data is in almost exactly the same form as in the server DB, with just some possible pruning of attributes, so the server doesn't have to do much.  Once the datoms are on the client, we can re-assemble the nested tree for the virtual DOM, while storing everything flat in the datom db.  Every UI component automatically has an Ident based on :db/id, every join is normalized, path optimization is automatic, and optimistic updates deal in individual entities. 
 
 ## Given:
 
