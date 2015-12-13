@@ -144,6 +144,11 @@ And finally we merge the list into the member entity:
 We can keep a map of list keys to entity types or do a db lookup for the type on the fly.   
 ```clojure
 (def list-keys (atom {:campaignList :dt/campaign}))
+;or
+(d/pull db '[:list/type]
+              (cond
+                (keyword? key) [:db/ident key]
+                (or (integer? key) (vector? key)) key))
 ```
 
 We can use a query to generate the list contents:
@@ -169,12 +174,8 @@ We can use a query to generate the list contents:
   ;                 :where [?e ?a]]
   ;            db :list/one '[{:list/one [*]}])
   (let [subquery (or subquery '[*])
-        _ (debug "get-type-list type" type "query" subquery)
         result (d/q '[:find [(pull ?e ?qry) ...]
                       :in $ ?a ?qry
-                      :where [?e :dt/type ?a]] db type subquery)
-        ;_ (debug "get-type-list result" result)
-        ;result (-> result first type)
-        ]
+                      :where [?e :dt/type ?a]] db type subquery)]
     result))
 ``` 
