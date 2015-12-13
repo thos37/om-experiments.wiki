@@ -76,26 +76,35 @@ om query:
 ```clojure
 ([:db/id :name {:campaign [:db/id :campaign/name]}] {:db/id 1})
 ```
-db query (unchanged):
+db pull query (unchanged):
 ```clojure
 (d/pull @c [:db/id :name {:campaign [:db/id :campaign/name]}] 1)
 ```
-result:
+pull result:
 ```clojure
 {:db/id 1, :name "member 1", :campaign {:db/id 21, :campaign/name "campaign 1"}}
 ```
-
+db datom query:
+```clojure
+[{[:db/id 1] [:db/id :name {:campaign ?c}]}
+ {[:db/id ?c] [:db/id :campaign/name]}]
+```
+db datom result:
+```clojure
+[{:db/id 1 :name "member 1" :campaign 21}
+ {:db/id 21 :campaign/name "campaign 1"}]
+```
 ## Case 2: using a one to many reference
 
 om query:
 ```clojure
 ([:db/id :name {:campaigns [:db/id :campaign/name]}] {:db/id 2})
 ```
-db query (unchanged):
+db pull query (unchanged):
 ```clojure
 (d/pull @c [:db/id :name {:campaigns [:db/id :campaign/name]}] 2)
 ```
-result:
+db pull result:
 ```clojure
 {:db/id 2, :name "member 2", 
  :campaigns [
@@ -103,6 +112,7 @@ result:
    {:db/id 22, :campaign/name "campaign 2"} 
    {:db/id 23, :campaign/name "campaign 3"}]}
 ```
+
 
 ## Case 3: using a one to one reference to a special key or list entity that describes a list by `:dt/type`.
 
